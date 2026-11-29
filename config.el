@@ -2,9 +2,9 @@
       user-mail-address "matros.penalize243@passfwd.com")
 
 ;;(setq fancy-splash-image "~/Pictures/a.png")
-(remove-hook '+doom-dashboard-functions #'doom-dashboard-widget-footer)
+(remove-hook '+dashboard-functions #'+dashboard-widget-footer)
 (defun my-weebery-is-always-greater ()
-  (let* ((banner '("⢡⠀⠰⣶⣤⣦⣤⣔⣠⣄⣄⣐⣀⡀⠄⠀⠂⠄⡐⢠⢢⠀⣀⠲⡰⡄⠦⠔⠢⣥⠛⠲⢢⡆⣙⠲⠥⡍⠧⡍⠚⣠⡑⣈⣦⠗⣃⣩⡚⠸⡷⢺⢉⠶⡱⠰⡛⡬⠜⠮⠏⣝⣋⣍"
+  (let ((banner '("⢡⠀⠰⣶⣤⣦⣤⣔⣠⣄⣄⣐⣀⡀⠄⠀⠂⠄⡐⢠⢢⠀⣀⠲⡰⡄⠦⠔⠢⣥⠛⠲⢢⡆⣙⠲⠥⡍⠧⡍⠚⣠⡑⣈⣦⠗⣃⣩⡚⠸⡷⢺⢉⠶⡱⠰⡛⡬⠜⠮⠏⣝⣋⣍"
                    "⠄⠁⢸⣿⣿⡍⣽⢟⣿⣿⣿⣿⣿⠿⣿⣿⣿⣷⣶⣶⣶⣶⣶⣧⣤⣬⣥⣀⣀⣈⣐⣙⣲⢤⠩⠝⠒⣉⠱⢤⣗⢃⠰⢇⡒⠌⠄⠡⡑⣞⠔⡩⡍⠶⣒⣣⢰⠐⣜⠸⢽⣃⢭⢏"
                    "⡀⢁⠂⢸⣯⠟⢜⣵⣿⣿⣿⠻⢿⣿⡷⢸⣿⣿⢣⣿⣿⣿⣿⣿⣿⡹⣿⡏⠻⠹⡛⣿⣿⣿⣿⡿⠿⣿⣿⣶⣶⣶⣶⣾⣶⣥⣬⣭⣤⣤⣙⣊⣲⡝⣐⣛⡈⠊⢓⡄⢆⡣⣌⣬⡵"
                    "⢤⠈⠇⣿⢻⣴⡸⡀⠀⡀⠀⠀⠀⠀⠉⠁⢿⣿⠸⣛⡿⢿⣿⣿⣿⣇⣿⣇⣷⡇⢃⢿⣿⣿⣿⡇⡇⢹⣿⣿⣿⣿⣿⡿⣸⡿⣻⣯⢻⣿⣿⢛⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣶⣿⣷"
@@ -19,20 +19,12 @@
                    "⣭⣀⡀⠈⣉⠉⡉⠙⠛⠛⠒⠛⠟⠛⠿⠿⠿⠿⢿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⢷⣾⣽⣻⣿⣽⣿⡿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⡿⠷⡾⡿⣣⣿⣿⢿⣿⣿⣿⣿⣿⣟⡘"
                    "⣚⠓⣦⠼⢢⠅⠮⡡⣞⡤⡘⢆⡐⢠⠐⢄⡀⢠⢀⢠⠀⠀⠀⢈⡠⡉⠉⠉⠉⠙⠛⠒⠚⠛⠟⠛⠾⠭⠽⠿⣿⣿⣿⣿⣿⣿⣿⠿⠫⣗⣩⣣⣞⣵⣿⣟⣳⣿⣿⣿⣿⢿⣼⢠⢃"
                    "⢇⡽⢊⢮⢳⠝⠲⢣⠖⠶⠮⡘⠴⣠⣉⡐⢦⡄⣋⠈⠋⣒⡬⢐⠸⢡⣲⡉⢖⠀⠘⣄⢊⡰⢄⢠⠀⢤⠐⡠⢀⡀⠀⢈⡁⠉⠉⡉⠉⡉⠓⠒⠛⠛⠿⠻⠿⠿⠿⠿⣷⣛⣿⠅⢺"
-                   "⣱⠪⡽⢾⡫⢅⣏⠳⠌⡹⠩⡹⠄⢔⡈⢷⣃⠸⣮⠴⠾⠠⣉⠖⢣⣢⡁⠏⠡⡈⢅⡰⠉⡱⢁⠂⠩⢞⠈⡙⢂⠒⠡⠉⡙⣉⡄⠑⡌⣌⠁⡃⡀⢄⠠⡡⢤⢐⠠⢠⡀⣐⣤⠊⡰"))
-         (longest-line (apply #'max (mapcar #'length banner))))
-    (put-text-property
-     (point)
-     (dolist (line banner (point))
-       (insert (+doom-dashboard--center
-                +doom-dashboard--width
-                (concat line (make-string (max 0 (- longest-line (length line))) 32)))
-               "\n"))
-     'face 'doom-dashboard-banner)))
-(setq +doom-dashboard-ascii-banner-fn #'my-weebery-is-always-greater)
+                   "⣱⠪⡽⢾⡫⢅⣏⠳⠌⡹⠩⡹⠄⢔⡈⢷⣃⠸⣮⠴⠾⠠⣉⠖⢣⣢⡁⠏⠡⡈⢅⡰⠉⡱⢁⠂⠩⢞⠈⡙⢂⠒⠡⠉⡙⣉⡄⠑⡌⣌⠁⡃⡀⢄⠠⡡⢤⢐⠠⢠⡀⣐⣤⠊⡰")))
+    (propertize (string-join banner "\n") 'face '+dashboard-banner)))
+(setq +dashboard-ascii-banner-fn #'my-weebery-is-always-greater)
 
 (add-to-list 'exec-path (expand-file-name "~/.emacs.d/bin"))
-(setq shell-file-name "C:/Program Files/PowerShell/7/pwsh.exe")
+(setq shell-file-name "C:/msys64/usr/bin/bash.exe")
 (setq explicit-shell-file-name "C:/Program Files/PowerShell/7/pwsh.exe")
 
 (setq-default fill-column 80)
@@ -139,11 +131,11 @@
   ;; Disable lsp and flycheck mode in org src blocks
   (add-hook! 'org-src-mode-hook
              (lambda ()
-               (lsp-mode -1)
+               (when (fboundp 'lsp-mode) (lsp-mode -1))
                (flycheck-mode -1))))
 
 (after! org
-  (setq org-agenda-files '("c:/Users/Job_man/org/agenda/"))
+  (setq org-agenda-files '("c:/Users/Job_man/org/agenda/" "c:/src/LearnCpp/progress.org"))
   (setq org-agenda-show-future-repeats nil)
   (put 'org-agenda-files 'customized-value nil)
   
@@ -177,7 +169,29 @@
   (setq org-roam-directory "~/org/roam/"
         org-roam-graph-viewer "c:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"
         ;;org-roam-graph-executable "c:/Program Files/Graphviz/bin/dot.exe"))
-        org-roam-graph-executable "c:/msys64/mingw64/bin/dot.exe"))
+        org-roam-graph-executable "c:/msys64/ucrt64/bin/dot.exe"
+        org-roam-graph-link-hidden-types '("file" "https" "http" "fuzzy")))
+
+(use-package! websocket
+    :after org-roam)
+
+(use-package! org-roam-ui
+    :after org-roam 
+    :config
+    (setq org-roam-ui-sync-theme t
+          org-roam-ui-follow t
+          org-roam-ui-update-on-save t
+          org-roam-ui-open-on-start t))
+
+(after! org-roam
+  ;; C++ topic notes for C:/src/LearnCpp. The link to the C++ note lets the tutor find them.
+  (add-to-list 'org-roam-capture-templates
+               '("c" "C++ topic" plain
+                 "* Summary\n%?\n\n* Example\n#+begin_src cpp\n\n#+end_src\n\n* Traps\n\n* Links\n- [[id:e5c495da-faa6-430e-8d5e-fbf999cad4e5][C++]]\n"
+                 :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
+                                    "#+TITLE: ${title}\n#+AUTHOR: Matros Oskal\n")
+                 :unnarrowed t)
+               t))
 
 (after! org
   (require 'org-download)
@@ -201,6 +215,19 @@
 (setq ispell-local-dictionary "en_US")
 (setq ispell-local-dictionary-alist
       '(("en_US" "[[:alpha:]]" "[^[:alpha:]]" "[']" nil ("-d" "en_US") nil utf-8)))
+
+(after! writegood-mode
+  (defun my/writegood-in-org-code-p (pos)
+    "Return non-nil when POS is in Org code, verbatim text or a block."
+    (seq-some (lambda (face) (memq face '(org-code org-verbatim org-block)))
+              (ensure-list (get-text-property pos 'face))))
+
+  ;; Replaces the writegood function: skip duplicates in code, keep them in prose.
+  (defun writegood-duplicates-font-lock-keywords ()
+    `((,writegood-duplicates-font-lock-keywords-regexp
+       0 (unless (my/writegood-in-org-code-p (match-beginning 0))
+           '(face writegood-duplicates-face help-echo ,writegood-duplicates-tooltip))
+       prepend))))
 
 (use-package! projectile
   :config

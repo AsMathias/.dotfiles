@@ -48,4 +48,6 @@
 ;; ...Or *all* packages (NOT RECOMMENDED; will likely break things)
 ;; (unpin! t)
 
+(unpin! org-roam)
 (package! rainbow-delimiters)
+(package! org-roam-ui)
