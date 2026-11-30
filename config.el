@@ -1,3 +1,4 @@
+;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 (setq user-full-name "Matros Oskal"
       user-mail-address "matros.penalize243@passfwd.com")
 
@@ -128,10 +129,8 @@
   (add-hook! 'org-mode-hook #'auto-fill-mode)
   (require 'org-habit)
   
-  ;; Disable lsp and flycheck mode in org src blocks
   (add-hook! 'org-src-mode-hook
              (lambda ()
-               (when (fboundp 'lsp-mode) (lsp-mode -1))
                (flycheck-mode -1))))
 
 (after! org
@@ -229,6 +228,65 @@
            '(face writegood-duplicates-face help-echo ,writegood-duplicates-tooltip))
        prepend))))
 
+;; GNU as for MIPS uses # for comments. A ; separates two statements.
+(setq-hook! 'asm-mode-hook asm-comment-char ?#)
+(font-lock-add-keywords 'asm-mode '(("\\$[[:alnum:]]+" . font-lock-variable-name-face)))
+
+(defun my/psx-run-emulator ()
+  "Run the project's PS-EXE in PCSX-Redux with the GDB server and the debugger on."
+  (interactive)
+  (let* ((root (or (doom-project-root) default-directory))
+         (exe (car (directory-files root t "\\.ps-exe\\'"))))
+    (unless exe
+      (user-error "No .ps-exe file in %s. Build the project first" root))
+    (when-let* ((old (get-process "pcsx-redux")))
+      (when (process-live-p old)
+        ;; The launcher starts pcsx-redux.main as a child, so stop the whole process tree.
+        (call-process "taskkill" nil nil nil "/T" "/F" "/PID" (number-to-string (process-id old))))
+      (delete-process old))
+    (when (ignore-errors (delete-process (make-network-process :name "psx-port-check"
+                                                               :host "localhost" :service 3333))
+                         t)
+      (user-error "Port 3333 is in use. Close the other PCSX-Redux first"))
+    ;; The crash reporter writes .sentry-native into the working folder, so keep it out of projects.
+    (let ((default-directory "C:/tools/pcsx-redux/"))
+      (start-process "pcsx-redux" "*pcsx-redux*" "C:/tools/pcsx-redux/pcsx-redux.exe"
+                     "-exe" exe "-run" "-gdb" "-debugger" "-interpreter"))
+    (message "PCSX-Redux started with %s" (file-name-nondirectory exe))))
+
+(after! dape
+  (add-to-list 'dape-configs
+               '(pcsx-redux
+                 modes (c-mode c-ts-mode asm-mode)
+                 ensure dape-ensure-command
+                 command "gdb-multiarch"
+                 ;; The emulator runs this BIOS. Its symbols let gdb step over BIOS calls without warnings.
+                 command-args ("--interpreter=dap"
+                               "-ex" "add-symbol-file C:/tools/pcsx-redux/openbios.elf")
+                 command-cwd dape-command-cwd
+                 continue-after-attach t
+                 :request "attach"
+                 :program (car (directory-files (dape-cwd) t "\\.elf\\'"))
+                 :target "localhost:3333"))
+
+  ;; PCSX-Redux keeps running when gdb connects, but gdb reports a stop with
+  ;; reason "attach". Replace that stale stop with a continue, so gdb and dape agree.
+  (cl-defmethod dape-handle-event :around (conn (_event (eql stopped)) body)
+    (if (and (plist-get (dape--config conn) 'continue-after-attach)
+             (equal (plist-get body :reason) "attach"))
+        (let ((thread (list :threadId (plist-get body :threadId))))
+          (dape-request conn :continue thread
+                        (lambda (_body error)
+                          (unless error
+                            (dape-handle-event conn 'continued
+                                               (append thread '(:allThreadsContinued t)))))))
+      (cl-call-next-method))))
+
 (use-package! projectile
   :config
   (projectile-mode 1))
+
+;; Doom sets MSYS_NO_PATHCONV for Git Bash. MSYS2 bash obeys it too, so make then passes
+;; paths like /c/src to native gcc and ld. MSYS2_ARG_CONV_EXCL already protects fd.
+(after! projectile
+  (setenv "MSYS_NO_PATHCONV" nil))
