@@ -64,7 +64,9 @@
   (setq lsp-texlab-build-args '("-pdf" "-interaction=nonstopmode" "-synctex=1")))
 
 (use-package! treemacs
-  :config
+  ;; :init, not :config: treemacs reads its saved projects while it loads. If a project
+  ;; folder is missing, the default `ask' prompt blocks a daemon before its server starts.
+  :init
   (setq treemacs-position 'right
         treemacs-missing-project-action 'remove))
 
